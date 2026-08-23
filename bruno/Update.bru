@@ -1,0 +1,23 @@
+meta {
+  name: Update
+  type: http
+  seq: 4
+}
+
+patch {
+  url: http://localhost:3000/v1/tasks/3
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title":"update task 1",
+    "status":"DONE"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
