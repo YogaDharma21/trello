@@ -1,10 +1,10 @@
 meta {
-  name: Find
+  name: Delete
   type: http
-  seq: 3
+  seq: 5
 }
 
-get {
+delete {
   url: http://localhost:3000/v1/tasks/3
   body: none
   auth: inherit
@@ -14,4 +14,3 @@ settings {
   encodeUrl: true
   timeout: 0
 }
-​

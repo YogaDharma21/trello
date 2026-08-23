@@ -55,6 +55,11 @@ export class TasksService {
   }
 
   remove(id: number) {
-    return `This action removes a #${id} task`;
+    const task = this.findOne(id);
+    if (task !== undefined) {
+      task.isDeleted = true;
+      task.updatedAt = Date.now();
+    }
+    return task;
   }
 }
