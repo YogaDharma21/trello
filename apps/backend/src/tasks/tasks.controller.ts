@@ -29,7 +29,7 @@ export class TasksController {
   @Version('1')
   @Get()
   async findAll() {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await new Promise((resolve) => setTimeout(resolve, 300));
     return this.tasksService.findAll();
   }
 
