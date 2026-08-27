@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TasksService } from './tasks.service';
-import { CreateTaskDto } from './entities/dto/create-task.dto';
+import { CreateTaskDto } from './dto/create-task.dto';
 
 describe('TasksService', () => {
   let service: TasksService;
