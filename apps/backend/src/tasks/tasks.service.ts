@@ -12,7 +12,7 @@ export class TasksService {
     private readonly taskRepository: Repository<Task>,
   ) {}
 
-  create(dto: CreateTaskDto) {
+  async create(dto: CreateTaskDto): Promise<Task> {
     const task = this.taskRepository.create({
       title: dto.title,
       description: dto.description,
@@ -20,15 +20,18 @@ export class TasksService {
     return this.taskRepository.save(task);
   }
 
-  findAll() {
+  async findAll(): Promise<Task[]> {
     return this.taskRepository.find({ where: { isDeleted: false } });
   }
 
-  findOne(id: number) {
-    return this.taskRepository.findOne({ where: { Id: id, isDeleted: false } });
+  async findOne(id: number): Promise<Task | undefined> {
+    const task = await this.taskRepository.findOne({
+      where: { Id: id, isDeleted: false },
+    });
+    return task ?? undefined;
   }
 
-  async update(id: number, dto: UpdateTaskDto) {
+  async update(id: number, dto: UpdateTaskDto): Promise<Task | undefined> {
     const task = await this.findOne(id);
     if (!task) {
       return undefined;
@@ -38,7 +41,7 @@ export class TasksService {
     return this.taskRepository.save(task);
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<Task | undefined> {
     const task = await this.findOne(id);
     if (!task) {
       return undefined;
