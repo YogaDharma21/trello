@@ -35,8 +35,8 @@ export class TasksController {
 
   @Version('1')
   @Get(':id')
-  findOne(@Param('id') id: number) {
-    const task = this.tasksService.findOne(id);
+  async findOne(@Param('id') id: number) {
+    const task = await this.tasksService.findOne(id);
     if (task === undefined) {
       throw new NotFoundException('Task not found');
     }
@@ -45,8 +45,8 @@ export class TasksController {
 
   @Version('1')
   @Patch(':id')
-  update(@Param('id') id: number, @Body() dto: UpdateTaskDto) {
-    const task = this.tasksService.update(id, dto);
+  async update(@Param('id') id: number, @Body() dto: UpdateTaskDto) {
+    const task = await this.tasksService.update(id, dto);
     if (task === undefined) {
       throw new NotFoundException('Task not found');
     }
@@ -55,7 +55,7 @@ export class TasksController {
 
   @Version('1')
   @Delete(':id')
-  remove(@Param('id') id: number) {
+  async remove(@Param('id') id: number) {
     return this.tasksService.remove(id);
   }
 }

@@ -1,65 +1,50 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { Task } from './entities/task.entity';
 
 @Injectable()
 export class TasksService {
-  private tasks: Task[] = [
-    {
-      Id: 3,
-      title: 'Task 1',
-      description: 'This is a task',
-      status: 'TODO',
-      ownerId: 1,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      isDeleted: false,
-    },
-  ];
+  constructor(
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
+  ) {}
+
   create(dto: CreateTaskDto) {
-    const nextId = Math.max(...this.tasks.map((t) => t.Id)) + 1;
-    const task = new Task(nextId, dto.title, dto.description);
-    this.tasks.push(task);
-    return task;
+    const task = this.taskRepository.create({
+      title: dto.title,
+      description: dto.description,
+    });
+    return this.taskRepository.save(task);
   }
 
   findAll() {
-    return this.tasks;
+    return this.taskRepository.find({ where: { isDeleted: false } });
   }
 
-  findOne(id: number): Task | undefined {
-    return this.tasks.find((t) => t.Id === id && !t.isDeleted);
+  findOne(id: number) {
+    return this.taskRepository.findOne({ where: { Id: id, isDeleted: false } });
   }
 
-  update(id: number, dto: UpdateTaskDto) {
-    const task = this.findOne(id);
-
-    if (task !== undefined) {
-      if (dto.status) {
-        task.status = dto.status;
-      }
-
-      if (dto.title) {
-        task.title = dto.title;
-      }
-
-      if (dto.description) {
-        task.description = dto.description;
-      }
-
-      task.updatedAt = Date.now();
+  async update(id: number, dto: UpdateTaskDto) {
+    const task = await this.findOne(id);
+    if (!task) {
+      return undefined;
     }
-
-    return task;
+    Object.assign(task, dto);
+    task.updatedAt = Date.now();
+    return this.taskRepository.save(task);
   }
 
-  remove(id: number) {
-    const task = this.findOne(id);
-    if (task !== undefined) {
-      task.isDeleted = true;
-      task.updatedAt = Date.now();
+  async remove(id: number) {
+    const task = await this.findOne(id);
+    if (!task) {
+      return undefined;
     }
-    return task;
+    task.isDeleted = true;
+    task.updatedAt = Date.now();
+    return this.taskRepository.save(task);
   }
 }
