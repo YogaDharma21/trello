@@ -1,0 +1,23 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:3000/v1/users/login
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "email": "yoga@dharma2.com",
+    "password": "yoga1234"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

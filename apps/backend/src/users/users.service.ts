@@ -4,6 +4,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
+import { UserCreatedDto } from './dto/user-created.dto';
+import { LoginDto } from './dto/login.dto';
+import { UserLoggedDto } from './dto/user-logged.dto';
 
 @Injectable()
 export class UsersService {
@@ -11,7 +14,7 @@ export class UsersService {
     @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {}
 
-  async create(dto: CreateUserDto): Promise<CreateUserDto> {
+  async create(dto: CreateUserDto): Promise<UserCreatedDto> {
     const salt = bcrypt.genSaltSync(10);
     const timestamp = Date.now();
 
@@ -24,9 +27,32 @@ export class UsersService {
       updatedAt: timestamp,
     });
 
-    return this.userRepository.save(user).then((user) => {
-      return new CreateUserDto(user.name, user.email);
+    return this.userRepository.save(user).then((user): UserCreatedDto => {
+      return {
+        name: user.name,
+        email: user.email,
+      };
     });
+  }
+
+  async login(dto: LoginDto): Promise<UserLoggedDto | null> {
+    const user = await this.userRepository.findOneBy({
+      email: dto.email,
+      isDeleted: false,
+    });
+    if (!user) {
+      return null;
+    }
+    console.log(user);
+    const matched = bcrypt.compareSync(dto.password, user.passwordHash);
+    if (!matched) {
+      return null;
+    }
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    };
   }
 
   findOne(id: number) {
