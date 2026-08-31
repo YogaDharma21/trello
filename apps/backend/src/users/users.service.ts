@@ -7,11 +7,14 @@ import * as bcrypt from 'bcrypt';
 import { UserCreatedDto } from './dto/user-created.dto';
 import { LoginDto } from './dto/login.dto';
 import { UserLoggedDto } from './dto/user-logged.dto';
+import { AuthService } from 'src/auth/auth.service';
+import { TokenDto } from 'src/auth/dto/token.dto';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
+    private readonly authService: AuthService,
   ) {}
 
   async create(dto: CreateUserDto): Promise<UserCreatedDto> {
@@ -35,24 +38,21 @@ export class UsersService {
     });
   }
 
-  async login(dto: LoginDto): Promise<UserLoggedDto | null> {
+  async login(dto: LoginDto): Promise<TokenDto | null> {
     const user = await this.userRepository.findOneBy({
       email: dto.email,
       isDeleted: false,
     });
+
     if (!user) {
       return null;
     }
-    console.log(user);
+
     const matched = bcrypt.compareSync(dto.password, user.passwordHash);
     if (!matched) {
       return null;
     }
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-    };
+    return this.authService.genToken(user);
   }
 
   findOne(id: number) {
