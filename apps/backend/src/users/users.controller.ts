@@ -15,12 +15,14 @@ import { UserLoggedDto } from './dto/user-logged.dto';
 import { QueryFailedError } from 'typeorm';
 import { rethrow } from '@nestjs/core/helpers/rethrow';
 import { TokenDto } from 'src/auth/dto/token.dto';
+import { SkipAuth } from 'src/core/decorators/skipAuth.decorator';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post('register')
+  @SkipAuth()
   async create(@Body() createUserDto: CreateUserDto) {
     try {
       await this.usersService.create(createUserDto);
@@ -44,6 +46,7 @@ export class UsersController {
   }
 
   @Post('login')
+  @SkipAuth()
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto): Promise<TokenDto | null> {
     return this.usersService.login(dto);

@@ -1,0 +1,27 @@
+meta {
+  name: Create
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:3000/v1/tasks/
+  body: json
+  auth: inherit
+}
+
+headers {
+  Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqd3RpZCI6IjY0YWU2MGNkLThkNjEtNGZjNC1iODc1LTZhZmE3MWYxMjA5YiIsInN1YiI6NCwiZW1haWwiOiJ5b2dhQGRoYXJtYTIuY29tIiwibmFtZSI6InlvZ2EiLCJpYXQiOjE3ODgzMTQwMzAsImV4cCI6MTc4ODMxNzYzMCwiYXVkIjoia2FuYmFuLWJlIiwiaXNzIjoia2FuYmFuLWJlIn0.urc8752uFqQmdVLtL8AD0t6BRFbmN6sHzvUccLpc5vM
+}
+
+body:json {
+  {
+    "title":"haloa",
+    "description":"coba isi descc"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

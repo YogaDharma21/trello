@@ -10,10 +10,12 @@ import {
   HttpCode,
   HttpStatus,
   NotFoundException,
+  UseGuards,
 } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
 
 @Controller('tasks')
 export class TasksController {
@@ -22,6 +24,7 @@ export class TasksController {
   @Version('1')
   @Post()
   @HttpCode(HttpStatus.OK)
+  // @UseGuards(AuthGuard)
   create(@Body() dto: CreateTaskDto) {
     return this.tasksService.create(dto);
   }
