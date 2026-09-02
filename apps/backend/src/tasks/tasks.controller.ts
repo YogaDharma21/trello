@@ -11,11 +11,13 @@ import {
   HttpStatus,
   NotFoundException,
   UseGuards,
+  Req,
 } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
+import type { AuthRequest } from 'src/core/request/auth';
 
 @Controller('tasks')
 export class TasksController {
@@ -25,21 +27,21 @@ export class TasksController {
   @Post()
   @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  create(@Body() dto: CreateTaskDto) {
-    return this.tasksService.create(dto);
+  create(@Req() req: AuthRequest, @Body() dto: CreateTaskDto) {
+    return this.tasksService.create(req.authenticatedUser.id, dto);
   }
 
   @Version('1')
   @Get()
-  async findAll() {
+  async findAll(@Req() req: AuthRequest) {
     await new Promise((resolve) => setTimeout(resolve, 300));
-    return this.tasksService.findAll();
+    return this.tasksService.findAll(req.authenticatedUser.id);
   }
 
   @Version('1')
   @Get(':id')
-  async findOne(@Param('id') id: number) {
-    const task = await this.tasksService.findOne(id);
+  async findOne(@Req() req: AuthRequest, @Param('id') id: number) {
+    const task = await this.tasksService.findOne(req.authenticatedUser.id, id);
     if (task === undefined) {
       throw new NotFoundException('Task not found');
     }
@@ -48,8 +50,16 @@ export class TasksController {
 
   @Version('1')
   @Patch(':id')
-  async update(@Param('id') id: number, @Body() dto: UpdateTaskDto) {
-    const task = await this.tasksService.update(id, dto);
+  async update(
+    @Req() req: AuthRequest,
+    @Param('id') id: number,
+    @Body() dto: UpdateTaskDto,
+  ) {
+    const task = await this.tasksService.update(
+      req.authenticatedUser.id,
+      id,
+      dto,
+    );
     if (task === undefined) {
       throw new NotFoundException('Task not found');
     }
@@ -58,7 +68,7 @@ export class TasksController {
 
   @Version('1')
   @Delete(':id')
-  async remove(@Param('id') id: number) {
-    return this.tasksService.remove(id);
+  async remove(@Req() req: AuthRequest, @Param('id') id: number) {
+    return this.tasksService.remove(req.authenticatedUser.id, id);
   }
 }
