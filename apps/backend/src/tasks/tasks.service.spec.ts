@@ -19,6 +19,8 @@ describe('TasksService', () => {
     isDeleted: false,
   };
 
+  const userId = 1;
+
   const mockRepository = {
     create: jest.fn(),
     save: jest.fn(),
@@ -55,9 +57,10 @@ describe('TasksService', () => {
       mockRepository.create.mockReturnValue(mockTask);
       mockRepository.save.mockResolvedValue(mockTask);
 
-      const result = await service.create(dto);
+      const result = await service.create(userId, dto);
 
       expect(mockRepository.create).toHaveBeenCalledWith({
+        ownerId: userId,
         title: dto.title,
         description: dto.description,
       });
@@ -67,14 +70,14 @@ describe('TasksService', () => {
   });
 
   describe('findAll', () => {
-    it('should return all non-deleted tasks', async () => {
+    it('should return all non-deleted tasks for the user', async () => {
       const tasks = [mockTask];
       mockRepository.find.mockResolvedValue(tasks);
 
-      const result = await service.findAll();
+      const result = await service.findAll(userId);
 
       expect(mockRepository.find).toHaveBeenCalledWith({
-        where: { isDeleted: false },
+        where: { isDeleted: false, ownerId: userId },
       });
       expect(result).toEqual(tasks);
     });
@@ -84,10 +87,10 @@ describe('TasksService', () => {
     it('should return a task by id', async () => {
       mockRepository.findOne.mockResolvedValue(mockTask);
 
-      const result = await service.findOne(1);
+      const result = await service.findOne(userId, 1);
 
       expect(mockRepository.findOne).toHaveBeenCalledWith({
-        where: { Id: 1, isDeleted: false },
+        where: { Id: 1, isDeleted: false, ownerId: userId },
       });
       expect(result).toEqual(mockTask);
     });
@@ -95,7 +98,7 @@ describe('TasksService', () => {
     it('should return undefined if task not found', async () => {
       mockRepository.findOne.mockResolvedValue(undefined);
 
-      const result = await service.findOne(999);
+      const result = await service.findOne(userId, 999);
 
       expect(result).toBeUndefined();
     });
@@ -108,7 +111,7 @@ describe('TasksService', () => {
       mockRepository.findOne.mockResolvedValue(mockTask);
       mockRepository.save.mockResolvedValue(updatedTask);
 
-      const result = await service.update(1, dto);
+      const result = await service.update(userId, 1, dto);
 
       expect(mockRepository.save).toHaveBeenCalled();
       expect(result?.title).toBe('Updated');
@@ -117,7 +120,7 @@ describe('TasksService', () => {
     it('should return undefined if task not found', async () => {
       mockRepository.findOne.mockResolvedValue(undefined);
 
-      const result = await service.update(999, { title: 'Nope' });
+      const result = await service.update(userId, 999, { title: 'Nope' });
 
       expect(result).toBeUndefined();
       expect(mockRepository.save).not.toHaveBeenCalled();
@@ -130,7 +133,7 @@ describe('TasksService', () => {
       mockRepository.findOne.mockResolvedValue(mockTask);
       mockRepository.save.mockResolvedValue(deletedTask);
 
-      const result = await service.remove(1);
+      const result = await service.remove(userId, 1);
 
       expect(result?.isDeleted).toBe(true);
       expect(mockRepository.save).toHaveBeenCalled();
@@ -139,7 +142,7 @@ describe('TasksService', () => {
     it('should return undefined if task not found', async () => {
       mockRepository.findOne.mockResolvedValue(undefined);
 
-      const result = await service.remove(999);
+      const result = await service.remove(userId, 999);
 
       expect(result).toBeUndefined();
       expect(mockRepository.save).not.toHaveBeenCalled();

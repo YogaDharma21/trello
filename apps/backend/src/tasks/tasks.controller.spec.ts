@@ -4,6 +4,7 @@ import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
 import { Task } from './entities/task.entity';
 import { NotFoundException } from '@nestjs/common';
+import { AuthRequest } from 'src/core/request/auth';
 
 describe('TasksController', () => {
   let controller: TasksController;
@@ -20,27 +21,26 @@ describe('TasksController', () => {
     isDeleted: false,
   };
 
-  const mockRepository = {
+  const mockUser = { id: 1, name: 'Test', email: 'test@test.com' };
+  const mockReq = { authenticatedUser: mockUser } as unknown as AuthRequest;
+
+  const mockService = {
     create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
+    findAll: jest.fn(),
     findOne: jest.fn(),
+    update: jest.fn(),
+    remove: jest.fn(),
   };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TasksController],
       providers: [
-        TasksService,
-        {
-          provide: getRepositoryToken(Task),
-          useValue: mockRepository,
-        },
+        { provide: TasksService, useValue: mockService },
       ],
     }).compile();
 
     controller = module.get<TasksController>(TasksController);
-    service = module.get<TasksService>(TasksService);
   });
 
   afterEach(() => {
@@ -51,24 +51,32 @@ describe('TasksController', () => {
     expect(controller).toBeDefined();
   });
 
-  it('service should be defined', () => {
-    expect(service).toBeDefined();
+  describe('create', () => {
+    it('should create a task', async () => {
+      const dto = { title: 'Task 1', description: 'Description 1' };
+      mockService.create.mockResolvedValue(mockTask);
+
+      const result = await controller.create(mockReq, dto);
+
+      expect(mockService.create).toHaveBeenCalledWith(mockUser.id, dto);
+      expect(result).toEqual(mockTask);
+    });
   });
 
   describe('findAll', () => {
     it('should return tasks', async () => {
       const tasks: Task[] = [mockTask];
-      mockRepository.find.mockResolvedValue(tasks);
+      mockService.findAll.mockResolvedValue(tasks);
 
-      const actual = await controller.findAll();
+      const actual = await controller.findAll(mockReq);
 
       expect(actual).toBe(tasks);
     });
 
     it('should return empty tasks', async () => {
-      mockRepository.find.mockResolvedValue([]);
+      mockService.findAll.mockResolvedValue([]);
 
-      const tasks = await controller.findAll();
+      const tasks = await controller.findAll(mockReq);
 
       expect(tasks).toHaveLength(0);
     });
@@ -76,17 +84,53 @@ describe('TasksController', () => {
 
   describe('findOne', () => {
     it('should return task', async () => {
-      mockRepository.findOne.mockResolvedValue(mockTask);
+      mockService.findOne.mockResolvedValue(mockTask);
 
-      const actual = await controller.findOne(1);
+      const actual = await controller.findOne(mockReq, 1);
 
       expect(actual).toBe(mockTask);
     });
 
     it('should throw not found exception', async () => {
-      mockRepository.findOne.mockResolvedValue(undefined);
+      mockService.findOne.mockResolvedValue(undefined);
 
-      expect(() => controller.findOne(1)).rejects.toThrow(NotFoundException);
+      await expect(controller.findOne(mockReq, 1)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('update', () => {
+    it('should update a task', async () => {
+      const updatedTask = { ...mockTask, title: 'Updated' };
+      mockService.update.mockResolvedValue(updatedTask);
+
+      const result = await controller.update(mockReq, 1, { title: 'Updated' });
+
+      expect(mockService.update).toHaveBeenCalledWith(mockUser.id, 1, {
+        title: 'Updated',
+      });
+      expect(result).toEqual(updatedTask);
+    });
+
+    it('should throw not found exception when task not found', async () => {
+      mockService.update.mockResolvedValue(undefined);
+
+      await expect(
+        controller.update(mockReq, 999, { title: 'Nope' }),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('remove', () => {
+    it('should remove a task', async () => {
+      const deletedTask = { ...mockTask, isDeleted: true };
+      mockService.remove.mockResolvedValue(deletedTask);
+
+      const result = await controller.remove(mockReq, 1);
+
+      expect(mockService.remove).toHaveBeenCalledWith(mockUser.id, 1);
+      expect(result).toEqual(deletedTask);
     });
   });
 });
