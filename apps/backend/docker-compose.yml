@@ -1,10 +1,22 @@
 services:
+  kanban_service:
+    container_name: kanban_service
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      - DB_HOST=kanban_be_postgres
+      - DB_PORT=5432
+    depends_on:
+      - kanban_be_postgres
   kanban_be_postgres:
     container_name: kanban_be_postgres
     image: postgres:latest
     restart: on-failure
     ports:
-      - "5433:5432"
+      - '5433:5432'
     environment:
       POSTGRES_USER: kanban-be
       POSTGRES_PASSWORD: kanban-be

@@ -11,7 +11,7 @@ export type DatabaseConfig = {
   username: string;
   password: string;
   database: string;
-  synchronized: boolean;
+  synchronize: boolean;
 };
 
 export type JWTConfig = {
@@ -48,7 +48,7 @@ export default (): Config => {
       username: process.env.DB_USERNAME ?? 'postgres',
       password: process.env.DB_PASSWORD ?? 'postgres',
       database: process.env.DB_NAME ?? 'twitter',
-      synchronized: nodeEnv == 'development',
+      synchronize: nodeEnv == 'development',
     },
   };
 };
