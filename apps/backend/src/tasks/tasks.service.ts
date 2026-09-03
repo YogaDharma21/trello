@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -7,12 +7,14 @@ import { Task } from './entities/task.entity';
 
 @Injectable()
 export class TasksService {
+  private readonly logger = new Logger(TasksService.name);
   constructor(
     @InjectRepository(Task)
     private readonly taskRepository: Repository<Task>,
   ) {}
 
   async create(userId: number, dto: CreateTaskDto): Promise<Task> {
+    this.logger.debug(`user ${userId} creating task ${dto.title}`);
     const task = this.taskRepository.create({
       ownerId: userId,
       title: dto.title,
