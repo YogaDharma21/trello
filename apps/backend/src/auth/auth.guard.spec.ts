@@ -96,7 +96,9 @@ describe('AuthGuard', () => {
     const mockUser = { id: 1, name: 'Test', email: 'test@test.com' };
     authService.verifyToken.mockResolvedValue(mockUser);
 
-    const request = { headers: { authorization: 'Bearer valid-token' } } as unknown as AuthRequest;
+    const request = {
+      headers: { authorization: 'Bearer valid-token' },
+    } as unknown as AuthRequest;
     const ctx = {
       switchToHttp: () => ({
         getRequest: () => request,

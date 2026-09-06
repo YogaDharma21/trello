@@ -1,5 +1,10 @@
-import { InjectRepository } from '@nestjs/typeorm';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity()
 export class User {
@@ -15,11 +20,11 @@ export class User {
   @Column({ type: 'varchar', length: 72, nullable: false })
   passwordHash: string;
 
-  @Column({ type: 'bigint', nullable: false })
-  createdAt: number;
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt: Date;
 
-  @Column({ type: 'bigint', nullable: false })
-  updatedAt: number;
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updatedAt: Date;
 
   @Column({ type: 'boolean', default: false })
   isDeleted: boolean;

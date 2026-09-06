@@ -1,17 +1,23 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
-export const TASK_STATUS = ['TODO', 'ON_PROGRESS', 'DONE', 'ARCHIVED'] as const;
+export const TASK_STATUS = ['TODO', 'IN_PROGRESS', 'DONE', 'ARCHIVED'] as const;
 export type TaskStatus = (typeof TASK_STATUS)[number];
 
 @Entity()
 export class Task {
-  @PrimaryGeneratedColumn({ name: 'id' })
-  Id: number;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-  @Column({ type: 'varchar', length: '20', nullable: false })
+  @Column({ type: 'varchar', length: 100, nullable: false })
   title: string;
 
-  @Column({ type: 'varchar', length: '255', nullable: false })
+  @Column({ type: 'varchar', length: 255, nullable: false })
   description: string;
 
   @Column({ type: 'enum', enum: TASK_STATUS, default: 'TODO' })
@@ -20,25 +26,12 @@ export class Task {
   @Column({ type: 'bigint', nullable: false })
   ownerId: number;
 
-  @Column({ type: 'bigint', nullable: false })
-  createdAt: number;
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt: Date;
 
-  @Column({ type: 'bigint', nullable: false })
-  updatedAt: number;
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updatedAt: Date;
 
   @Column({ type: 'boolean', default: false })
   isDeleted: boolean;
-
-  constructor(id: number, title: string, description: string) {
-    const timestamp = Date.now();
-
-    this.Id = id;
-    this.title = title;
-    this.description = description;
-    this.ownerId = 1;
-    this.status = 'TODO';
-    this.isDeleted = false;
-    this.createdAt = timestamp;
-    this.updatedAt = timestamp;
-  }
 }

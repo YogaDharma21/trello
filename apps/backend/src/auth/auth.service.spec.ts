@@ -1,12 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
-import { AUTH_SECRET } from './constant/constant';
 import { User } from 'src/users/entities/user.entity';
 
 describe('AuthService', () => {
   let service: AuthService;
   let jwtService: { signAsync: jest.Mock; verifyAsync: jest.Mock };
+  let configService: { get: jest.Mock };
 
   beforeEach(async () => {
     jwtService = {
@@ -14,10 +15,20 @@ describe('AuthService', () => {
       verifyAsync: jest.fn(),
     };
 
+    configService = {
+      get: jest.fn().mockReturnValue({
+        secret: 'test-secret',
+        algorithm: 'HS256',
+        audience: 'test-audience',
+        issuer: 'test-issuer',
+      }),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: JwtService, useValue: jwtService },
+        { provide: ConfigService, useValue: configService },
       ],
     }).compile();
 
@@ -39,7 +50,10 @@ describe('AuthService', () => {
       expect(result.token).toBe('signed-jwt-token');
       expect(jwtService.signAsync).toHaveBeenCalledTimes(1);
 
-      const payload = jwtService.signAsync.mock.calls[0][0];
+      const calls = jwtService.signAsync.mock.calls as Array<
+        [Record<string, unknown>]
+      >;
+      const payload = calls[0][0];
       expect(payload.sub).toBe(1);
       expect(payload.email).toBe('john@test.com');
       expect(payload.name).toBe('John');
@@ -60,10 +74,10 @@ describe('AuthService', () => {
         email: 'john@test.com',
       });
       expect(jwtService.verifyAsync).toHaveBeenCalledWith('valid-token', {
-        secret: AUTH_SECRET,
+        secret: 'test-secret',
         algorithms: ['HS256'],
-        audience: 'kanban-be',
-        issuer: 'kanban-be',
+        audience: 'test-audience',
+        issuer: 'test-issuer',
       });
     });
 

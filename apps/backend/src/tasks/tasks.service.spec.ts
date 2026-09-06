@@ -1,21 +1,20 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { TasksService } from './tasks.service';
 import { Task } from './entities/task.entity';
+import { NotFoundException } from '@nestjs/common';
 
 describe('TasksService', () => {
   let service: TasksService;
-  let repository: Repository<Task>;
 
   const mockTask: Task = {
-    Id: 1,
+    id: 1,
     title: 'Task 1',
     description: 'Description 1',
     status: 'TODO',
     ownerId: 1,
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
     isDeleted: false,
   };
 
@@ -40,7 +39,6 @@ describe('TasksService', () => {
     }).compile();
 
     service = module.get<TasksService>(TasksService);
-    repository = module.get<Repository<Task>>(getRepositoryToken(Task));
   });
 
   afterEach(() => {
@@ -90,17 +88,17 @@ describe('TasksService', () => {
       const result = await service.findOne(userId, 1);
 
       expect(mockRepository.findOne).toHaveBeenCalledWith({
-        where: { Id: 1, isDeleted: false, ownerId: userId },
+        where: { id: 1, isDeleted: false, ownerId: userId },
       });
       expect(result).toEqual(mockTask);
     });
 
-    it('should return undefined if task not found', async () => {
+    it('should throw NotFoundException if task not found', async () => {
       mockRepository.findOne.mockResolvedValue(undefined);
 
-      const result = await service.findOne(userId, 999);
-
-      expect(result).toBeUndefined();
+      await expect(service.findOne(userId, 999)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -114,15 +112,15 @@ describe('TasksService', () => {
       const result = await service.update(userId, 1, dto);
 
       expect(mockRepository.save).toHaveBeenCalled();
-      expect(result?.title).toBe('Updated');
+      expect(result.title).toBe('Updated');
     });
 
-    it('should return undefined if task not found', async () => {
+    it('should throw NotFoundException if task not found', async () => {
       mockRepository.findOne.mockResolvedValue(undefined);
 
-      const result = await service.update(userId, 999, { title: 'Nope' });
-
-      expect(result).toBeUndefined();
+      await expect(
+        service.update(userId, 999, { title: 'Nope' }),
+      ).rejects.toThrow(NotFoundException);
       expect(mockRepository.save).not.toHaveBeenCalled();
     });
   });
@@ -135,16 +133,16 @@ describe('TasksService', () => {
 
       const result = await service.remove(userId, 1);
 
-      expect(result?.isDeleted).toBe(true);
+      expect(result.isDeleted).toBe(true);
       expect(mockRepository.save).toHaveBeenCalled();
     });
 
-    it('should return undefined if task not found', async () => {
+    it('should throw NotFoundException if task not found', async () => {
       mockRepository.findOne.mockResolvedValue(undefined);
 
-      const result = await service.remove(userId, 999);
-
-      expect(result).toBeUndefined();
+      await expect(service.remove(userId, 999)).rejects.toThrow(
+        NotFoundException,
+      );
       expect(mockRepository.save).not.toHaveBeenCalled();
     });
   });

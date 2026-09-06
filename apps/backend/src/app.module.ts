@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TasksModule } from './tasks/tasks.module';
@@ -12,6 +12,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import config, { DatabaseConfig, JWTConfig } from './config/config';
 import { JwtModule } from '@nestjs/jwt';
 import type { StringValue } from 'ms';
+import { RequestLoggingMiddleware } from './core/middlewares/request-logging.middleware';
 
 @Module({
   imports: [
@@ -57,4 +58,8 @@ import type { StringValue } from 'ms';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestLoggingMiddleware).forRoutes('*');
+  }
+}

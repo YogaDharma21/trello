@@ -1,5 +1,4 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
 import { Task } from './entities/task.entity';
@@ -8,16 +7,15 @@ import { AuthRequest } from 'src/core/request/auth';
 
 describe('TasksController', () => {
   let controller: TasksController;
-  let service: TasksService;
 
   const mockTask: Task = {
-    Id: 1,
+    id: 1,
     title: 'Task 1',
     description: 'Description 1',
     status: 'TODO',
     ownerId: 1,
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
     isDeleted: false,
   };
 
@@ -35,9 +33,7 @@ describe('TasksController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TasksController],
-      providers: [
-        { provide: TasksService, useValue: mockService },
-      ],
+      providers: [{ provide: TasksService, useValue: mockService }],
     }).compile();
 
     controller = module.get<TasksController>(TasksController);
@@ -92,7 +88,9 @@ describe('TasksController', () => {
     });
 
     it('should throw not found exception', async () => {
-      mockService.findOne.mockResolvedValue(undefined);
+      mockService.findOne.mockRejectedValue(
+        new NotFoundException('Task not found'),
+      );
 
       await expect(controller.findOne(mockReq, 1)).rejects.toThrow(
         NotFoundException,
@@ -114,7 +112,9 @@ describe('TasksController', () => {
     });
 
     it('should throw not found exception when task not found', async () => {
-      mockService.update.mockResolvedValue(undefined);
+      mockService.update.mockRejectedValue(
+        new NotFoundException('Task not found'),
+      );
 
       await expect(
         controller.update(mockReq, 999, { title: 'Nope' }),

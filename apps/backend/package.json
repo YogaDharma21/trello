@@ -26,6 +26,7 @@
     "@nestjs/jwt": "^12.0.1",
     "@nestjs/mapped-types": "*",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^12.0.1",
     "@nestjs/typeorm": "^11.0.3",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
@@ -73,10 +74,11 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "transformIgnorePatterns": [
-      "node_modules/(?!(@nestjs/jwt|@nestjs/common|@nestjs/core)/)"
+      "node_modules/(?!(@nestjs/jwt|@nestjs/common|@nestjs/core|@nestjs/config|@nestjs/swagger|@nestjs/mapped-types)/)"
     ],
     "moduleNameMapper": {
-      "^src/(.*)$": "<rootDir>/$1"
+      "^src/(.*)$": "<rootDir>/$1",
+      "^@nestjs/mapped-types$": "<rootDir>/../__mocks__/@nestjs/mapped-types.ts"
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"

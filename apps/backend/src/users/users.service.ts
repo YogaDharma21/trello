@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
@@ -12,6 +12,8 @@ import { TokenDto } from 'src/auth/dto/token.dto';
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     private readonly authService: AuthService,
@@ -19,23 +21,17 @@ export class UsersService {
 
   async create(dto: CreateUserDto): Promise<UserCreatedDto> {
     const salt = bcrypt.genSaltSync(10);
-    const timestamp = Date.now();
 
     const user = this.userRepository.create({
       name: dto.name,
       email: dto.email,
       passwordHash: bcrypt.hashSync(dto.password, salt),
       isDeleted: false,
-      createdAt: timestamp,
-      updatedAt: timestamp,
     });
 
-    return this.userRepository.save(user).then((user): UserCreatedDto => {
-      return {
-        name: user.name,
-        email: user.email,
-      };
-    });
+    const saved = await this.userRepository.save(user);
+    this.logger.log(`User created: ${saved.email}`);
+    return { name: saved.name, email: saved.email };
   }
 
   async login(dto: LoginDto): Promise<TokenDto | null> {
@@ -55,7 +51,11 @@ export class UsersService {
     return this.authService.genToken(user);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: number): Promise<UserLoggedDto | null> {
+    const user = await this.userRepository.findOneBy({ id, isDeleted: false });
+    if (!user) {
+      return null;
+    }
+    return { id: user.id, name: user.name, email: user.email };
   }
 }

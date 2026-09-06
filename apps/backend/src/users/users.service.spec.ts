@@ -15,8 +15,8 @@ describe('UsersService', () => {
     name: 'John',
     email: 'john@test.com',
     passwordHash: 'hashed-password',
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
     isDeleted: false,
   };
 
@@ -91,7 +91,10 @@ describe('UsersService', () => {
         email: 'john@test.com',
         isDeleted: false,
       });
-      expect(bcrypt.compareSync).toHaveBeenCalledWith('secret', 'hashed-password');
+      expect(bcrypt.compareSync).toHaveBeenCalledWith(
+        'secret',
+        'hashed-password',
+      );
       expect(mockAuthService.genToken).toHaveBeenCalledWith(mockUser);
       expect(result).toEqual({ kind: 'Bearer', token: 'jwt-token' });
     });
@@ -123,10 +126,20 @@ describe('UsersService', () => {
   });
 
   describe('findOne', () => {
-    it('should return a user string by id', async () => {
+    it('should return a user when found', async () => {
+      mockRepository.findOneBy.mockResolvedValue(mockUser);
+
       const result = await service.findOne(1);
 
-      expect(result).toBe('This action returns a #1 user');
+      expect(result).toEqual({ id: 1, name: 'John', email: 'john@test.com' });
+    });
+
+    it('should return null when user not found', async () => {
+      mockRepository.findOneBy.mockResolvedValue(null);
+
+      const result = await service.findOne(999);
+
+      expect(result).toBeNull();
     });
   });
 });

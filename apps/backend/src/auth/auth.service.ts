@@ -39,10 +39,9 @@ export class AuthService {
   }
 
   async verifyToken(token: string): Promise<UserLoggedDto> {
-    const payload = await this.jwtService.verifyAsync(
-      token,
-      this.jwtVerifyOption,
-    );
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const raw = await this.jwtService.verifyAsync(token, this.jwtVerifyOption);
+    const payload = raw as { sub: number; name: string; email: string };
 
     return {
       id: payload.sub,

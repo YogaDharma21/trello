@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -8,6 +8,7 @@ import { Task } from './entities/task.entity';
 @Injectable()
 export class TasksService {
   private readonly logger = new Logger(TasksService.name);
+
   constructor(
     @InjectRepository(Task)
     private readonly taskRepository: Repository<Task>,
@@ -29,34 +30,25 @@ export class TasksService {
     });
   }
 
-  async findOne(userId: number, id: number): Promise<Task | undefined> {
+  async findOne(userId: number, id: number): Promise<Task> {
     const task = await this.taskRepository.findOne({
-      where: { Id: id, isDeleted: false, ownerId: userId },
+      where: { id, isDeleted: false, ownerId: userId },
     });
-    return task ?? undefined;
+    if (!task) {
+      throw new NotFoundException('Task not found');
+    }
+    return task;
   }
 
-  async update(
-    userId: number,
-    id: number,
-    dto: UpdateTaskDto,
-  ): Promise<Task | undefined> {
+  async update(userId: number, id: number, dto: UpdateTaskDto): Promise<Task> {
     const task = await this.findOne(userId, id);
-    if (!task) {
-      return undefined;
-    }
     Object.assign(task, dto);
-    task.updatedAt = Date.now();
     return this.taskRepository.save(task);
   }
 
-  async remove(userId: number, id: number): Promise<Task | undefined> {
+  async remove(userId: number, id: number): Promise<Task> {
     const task = await this.findOne(userId, id);
-    if (!task) {
-      return undefined;
-    }
     task.isDeleted = true;
-    task.updatedAt = Date.now();
     return this.taskRepository.save(task);
   }
 }
